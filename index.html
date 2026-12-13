@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#172b2a">
+  <meta name="description" content="A room-by-room illustrated detective mystery. Explore the Bellweather Museum, question three suspects and solve the missing masterpiece.">
   <title>The Museum Mystery — Case 01</title>
   <link rel="stylesheet" href="styles.css">
   <script src="https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js"></script>
@@ -25,19 +26,20 @@
       <div class="scene-panel">
         <div class="scene-heading"><div><p class="eyebrow" id="roomType">INVESTIGATION AREA</p><h2 id="roomTitle">Gallery A</h2></div><span class="room-number" id="roomNumber">01 / 04</span></div>
         <div id="gameCanvas" aria-label="Illustrated museum room"></div>
-        <div class="scene-caption" id="roomDescription">The gallery is quiet. Something is missing.</div>
+        <div class="scene-caption" id="roomDescription">Explore the room and tap glowing details to inspect them.</div>
         <div class="room-nav" id="roomNav"></div>
       </div>
       <aside class="case-panel">
         <div class="panel-tabs"><button class="tab active" data-tab="evidence">Evidence <span id="evidenceCount">0</span></button><button class="tab" data-tab="suspects">Suspects</button></div>
-        <div id="evidencePanel" class="panel-content"><p class="panel-hint">Clues you discover will be recorded here.</p><div id="evidenceList"></div></div>
+        <div id="evidencePanel" class="panel-content"><p class="panel-hint">Tap the glowing markers in each room. Your discoveries will be recorded here.</p><div id="evidenceList"></div></div>
         <div id="suspectsPanel" class="panel-content hidden">
           <button class="suspect-card" data-suspect="arthur"><span class="avatar">A</span><span><b>Arthur Vale</b><small>Museum curator</small></span><span>↗</span></button>
           <button class="suspect-card" data-suspect="elena"><span class="avatar">E</span><span><b>Elena Cross</b><small>Art restorer</small></span><span>↗</span></button>
           <button class="suspect-card" data-suspect="victor"><span class="avatar">V</span><span><b>Victor Hale</b><small>Security guard</small></span><span>↗</span></button>
         </div>
-        <div class="progress-wrap"><div class="progress-label"><span>CASE PROGRESS</span><b id="progressText">0 / 6 clues</b></div><div class="progress-track"><span id="progressBar"></span></div></div>
-        <button id="deduceBtn" class="deduce-btn" disabled>Make your deduction <span>→</span></button>
+        <div class="progress-wrap"><div class="progress-label"><span>CASE PROGRESS</span><b id="progressText">0 / 8 key clues</b></div><div class="progress-track"><span id="progressBar"></span></div></div>
+        <p class="interview-status" id="interviewStatus">0 / 3 interviewed</p>
+        <button id="deduceBtn" class="deduce-btn" disabled>Find 8 key clues</button>
       </aside>
     </section>
   </main>
