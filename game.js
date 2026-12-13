@@ -75,8 +75,8 @@ const found = new Set();
 const interviewed = new Set();
 const questioned = new Set();
 let currentRoom = 0;
-let gameScene = null;
-let gameInstance = null;
+let roomCanvas = null;
+let roomCtx = null;
 let solved = false;
 
 const $ = id => document.getElementById(id);
@@ -122,76 +122,62 @@ function updatePanels(){
 }
 function paintRoom(index){
   currentRoom=index;
-  const room=rooms[index], g=gameScene.add.graphics();
-  const w=gameScene.scale.width,h=gameScene.scale.height;
+  const canvas=roomCanvas, c=roomCtx;
+  if(!canvas||!c)return;
+  const w=900,h=500;
+  c.clearRect(0,0,w,h);
   const palettes=[
-    {wall:0x887052,floor:0x49382d,trim:0xd2b47d,accent:0x63746a},
-    {wall:0x485b59,floor:0x273936,trim:0xc6a46c,accent:0x9cb6ac},
-    {wall:0x9a8465,floor:0x554638,trim:0xe0c99a,accent:0x58746c},
-    {wall:0x77614c,floor:0x3b3029,trim:0xd0b27b,accent:0x6d7c70}
+    {wall:"#887052",floor:"#49382d",trim:"#d2b47d",accent:"#63746a"},
+    {wall:"#485b59",floor:"#273936",trim:"#c6a46c",accent:"#9cb6ac"},
+    {wall:"#9a8465",floor:"#554638",trim:"#e0c99a",accent:"#58746c"},
+    {wall:"#77614c",floor:"#3b3029",trim:"#d0b27b",accent:"#6d7c70"}
   ];
   const p=palettes[index];
-  g.fillGradientStyle(p.wall,p.wall,0x3e3931,0x3e3931,1); g.fillRect(0,0,w,h);
-  g.fillStyle(p.trim,1); g.fillRect(w*.045,h*.09,w*.91,h*.018);
-  g.fillStyle(p.floor,1); g.fillRect(0,h*.79,w,h*.21);
-  g.fillStyle(0x2b2925,.35); g.fillRect(0,h*.77,w,h*.025);
+  const grad=c.createLinearGradient(0,0,0,h);grad.addColorStop(0,p.wall);grad.addColorStop(1,"#3e3931");
+  c.fillStyle=grad;c.fillRect(0,0,w,h);
+  c.fillStyle=p.trim;c.fillRect(40,45,820,8);
+  c.fillStyle=p.floor;c.fillRect(0,395,w,105);
+  c.fillStyle="#2b2925";c.globalAlpha=.35;c.fillRect(0,385,w,12);c.globalAlpha=1;
   for(let i=0;i<4;i++){
-    const x=w*(.075+i*.22);
-    g.fillStyle(0x4b392d,1); g.fillRoundedRect(x,h*.17,w*.17,h*.51,5);
-    g.fillStyle(0xd4bd91,1); g.fillRect(x+7,h*.17+7,w*.17-14,h*.51-14);
-    g.fillStyle(p.accent,1); g.fillRoundedRect(x+15,h*.17+15,w*.17-30,h*.51-30,3);
-    g.fillStyle(0x25332f,.45); g.fillEllipse(x+w*.085,h*.42,w*.09,h*.25);
-    g.lineStyle(3,0x49372b,1); g.strokeRoundedRect(x,h*.17,w*.17,h*.51,5);
+    const x=68+i*198;
+    c.fillStyle="#4b392d";c.fillRect(x,85,153,255);
+    c.fillStyle="#d4bd91";c.fillRect(x+7,92,139,241);
+    c.fillStyle=p.accent;c.fillRect(x+15,100,123,225);
+    c.fillStyle="#25332f";c.globalAlpha=.45;c.beginPath();c.ellipse(x+76,210,40,62,0,0,Math.PI*2);c.fill();c.globalAlpha=1;
+    c.strokeStyle="#49372b";c.lineWidth=4;c.strokeRect(x,85,153,255);
   }
   if(index===0){
-    g.fillStyle(0x392b22,1);g.fillRoundedRect(w*.38,h*.20,w*.24,h*.47,5);
-    g.fillStyle(0xd0ad70,1);g.fillRoundedRect(w*.395,h*.215,w*.21,h*.44,3);
-    g.fillStyle(0x4b4538,1);g.fillRect(w*.412,h*.235,w*.176,h*.40);
-    g.lineStyle(2,0xc7a86e,.8);g.strokeRect(w*.425,h*.25,w*.15,h*.37);
-    g.fillStyle(0x6d4d32,1);g.fillRoundedRect(w*.31,h*.69,w*.38,h*.07,8);
-    g.fillStyle(0x2d2822,.5);g.fillEllipse(w*.5,h*.77,w*.48,h*.05);
-  } else if(index===1){
-    for(let i=0;i<3;i++){
-      const x=w*(.14+i*.25);
-      g.fillStyle(0x1c2928,1);g.fillRoundedRect(x,h*.24,w*.20,h*.23,7);
-      g.lineStyle(5,p.trim,1);g.strokeRoundedRect(x,h*.24,w*.20,h*.23,7);
-      g.fillStyle(i===0?0x6c9a8d:0x263d43,.9);g.fillRect(x+9,h*.27,w*.20-18,h*.17);
-      g.fillStyle(0xc9d4b4,.45);g.fillCircle(x+w*.10,h*.35,12);
-    }
-    g.fillStyle(0x40352c,1);g.fillRoundedRect(w*.28,h*.62,w*.44,h*.12,6);
-  } else if(index===2){
-    g.fillStyle(0x49372b,1);g.fillRoundedRect(w*.10,h*.62,w*.80,h*.13,8);
-    g.fillStyle(0xd5bd91,1);g.fillRoundedRect(w*.14,h*.56,w*.72,h*.07,5);
-    g.fillStyle(0x50665d,1);g.fillRoundedRect(w*.58,h*.37,w*.22,h*.19,6);
-    g.fillStyle(0xdbc28f,1);g.fillRoundedRect(w*.20,h*.32,w*.20,h*.20,5);
-    g.fillStyle(0x92704d,1);g.fillCircle(w*.30,h*.42,19);
-    g.fillStyle(0x2e3934,.65);g.fillRect(w*.48,h*.22,w*.035,h*.39);
-  } else {
-    g.fillStyle(0x4b382b,1);g.fillRoundedRect(w*.12,h*.58,w*.76,h*.18,6);
-    g.fillStyle(0xcab184,1);g.fillRect(w*.17,h*.60,w*.66,h*.025);
-    g.fillStyle(0x283b36,1);g.fillRoundedRect(w*.42,h*.27,w*.17,h*.25,4);
-    g.fillStyle(0xd4c09a,1);g.fillRect(w*.20,h*.35,w*.13,h*.17);
-    g.lineStyle(3,0x49372b,1);g.strokeRect(w*.20,h*.35,w*.13,h*.17);
+    c.fillStyle="#392b22";c.fillRect(342,100,216,235);
+    c.fillStyle="#d0ad70";c.fillRect(355,113,190,209);
+    c.fillStyle="#4b4538";c.fillRect(370,130,160,175);
+    c.strokeStyle="#c7a86e";c.lineWidth=3;c.strokeRect(382,142,136,150);
+    c.fillStyle="#6d4d32";c.fillRect(279,345,342,34);
+  }else if(index===1){
+    for(let i=0;i<3;i++){const x=125+i*225;c.fillStyle="#1c2928";c.fillRect(x,120,180,115);c.strokeStyle=p.trim;c.lineWidth=6;c.strokeRect(x,120,180,115);c.fillStyle=i===0?"#6c9a8d":"#263d43";c.fillRect(x+10,130,160,95);}
+    c.fillStyle="#40352c";c.fillRect(252,310,396,60);
+  }else if(index===2){
+    c.fillStyle="#49372b";c.fillRect(90,310,720,65);c.fillStyle="#d5bd91";c.fillRect(125,280,650,34);
+    c.fillStyle="#50665d";c.fillRect(520,185,190,95);c.fillStyle="#dbc28f";c.fillRect(180,160,180,100);
+    c.fillStyle="#92704d";c.beginPath();c.arc(270,210,38,0,Math.PI*2);c.fill();
+    c.fillStyle="#2e3934";c.fillRect(430,110,30,195);
+  }else{
+    c.fillStyle="#4b382b";c.fillRect(105,290,690,85);c.fillStyle="#c9b184";c.fillRect(150,305,600,12);
+    c.fillStyle="#283b36";c.fillRect(378,135,150,130);c.fillStyle="#d4c09a";c.fillRect(180,175,115,105);c.strokeStyle="#49372b";c.lineWidth=4;c.strokeRect(180,175,115,105);
   }
-  g.fillStyle(0x172824,.82);g.fillRoundedRect(w*.035,h*.035,w*.32,h*.09,5);
-  gameScene.add.text(w*.055,h*.055,room.name.toUpperCase(),{fontFamily:"Georgia",fontSize:"15px",color:"#f0dfbd",letterSpacing:2});
-  room.hotspots.forEach(spot=>{
+  c.fillStyle="#172824";c.globalAlpha=.85;c.fillRect(25,20,270,42);c.globalAlpha=1;
+  c.fillStyle="#f0dfbd";c.font="18px Georgia";c.fillText(rooms[index].name.toUpperCase(),42,47);
+  rooms[index].hotspots.forEach(spot=>{
     const x=w*spot.x,y=h*spot.y;
-    const pulse=gameScene.add.circle(x,y,13,found.has(spot.clue)?0x6d9278:0xd3ad68,1).setStrokeStyle(3,0x34291f).setInteractive({useHandCursor:true});
-    gameScene.add.circle(x,y,22,0xffffff,.12);
-    gameScene.add.text(x,y+19,spot.label,{fontFamily:"Arial",fontSize:"12px",color:"#fff4dd",backgroundColor:"#172824dd",padding:{x:6,y:4}}).setOrigin(.5,0);
-    pulse.on("pointerdown",()=>inspect(spot));
-    pulse.on("pointerover",()=>pulse.setScale(1.18));
-    pulse.on("pointerout",()=>pulse.setScale(1));
+    c.beginPath();c.arc(x,y,found.has(spot.clue)?11:14,0,Math.PI*2);c.fillStyle=found.has(spot.clue)?"#6d9278":"#d3ad68";c.fill();
+    c.strokeStyle="#34291f";c.lineWidth=3;c.stroke();
+    c.beginPath();c.arc(x,y,23,0,Math.PI*2);c.fillStyle="rgba(255,255,255,.12)";c.fill();
+    c.font="14px Arial";const tw=c.measureText(spot.label).width;
+    c.fillStyle="rgba(23,40,36,.88)";c.fillRect(x-tw/2-7,y+20,tw+14,23);
+    c.fillStyle="#fff4dd";c.fillText(spot.label,x-tw/2,y+36);
   });
 }
-class MuseumScene extends Phaser.Scene{
-  constructor(){super("museum");}
-  create(){gameScene=this;paintRoom(0);}
-}
 function goRoom(i){
-  if(!gameScene)return;
-  gameScene.children.removeAll();paintRoom(i);
+  currentRoom=i;paintRoom(i);
   $("roomTitle").textContent=rooms[i].name;
   $("roomType").textContent=rooms[i].type;
   $("roomNumber").textContent=String(i+1).padStart(2,"0")+" / 04";
@@ -262,12 +248,20 @@ function restartGame(){
 function startGame(){
   $("intro").classList.add("hidden");$("game").classList.remove("hidden");
   buildNavigation();updatePanels();
-  if(!gameInstance){
-    gameInstance=new Phaser.Game({
-      type:Phaser.AUTO,parent:"gameCanvas",width:900,height:500,backgroundColor:"#8d704d",
-      scene:[MuseumScene],scale:{mode:Phaser.Scale.FIT,autoCenter:Phaser.Scale.CENTER_BOTH}
+  if(!roomCanvas){
+    roomCanvas=document.createElement("canvas");
+    roomCanvas.width=900;roomCanvas.height=500;
+    roomCanvas.setAttribute("aria-label","Illustrated museum room. Tap glowing markers to inspect clues.");
+    $("gameCanvas").appendChild(roomCanvas);
+    roomCtx=roomCanvas.getContext("2d");
+    roomCanvas.addEventListener("click",e=>{
+      const rect=roomCanvas.getBoundingClientRect();
+      const x=(e.clientX-rect.left)/rect.width*900,y=(e.clientY-rect.top)/rect.height*500;
+      const spot=rooms[currentRoom].hotspots.find(s=>Math.hypot(x-900*s.x,y-500*s.y)<30);
+      if(spot)inspect(spot);
     });
   }
+  goRoom(0);
 }
 $("beginBtn").onclick=startGame;
 document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{
