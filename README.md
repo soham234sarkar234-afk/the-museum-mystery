@@ -1,15 +1,26 @@
 # The Museum Mystery
 
-A painterly 2D browser detective game built with Phaser 3.
+A painterly, room-by-room browser detective game built with Phaser 3.
 
-## Run locally
-Open `index.html` in a modern browser, or use a local static server (for example, VS Code Live Server).
+## Case 001 — The Missing Masterpiece
 
-## Current prototype
-- Illustrated museum lobby and room-by-room navigation
-- Four investigation locations
-- Inspectable clues and evidence notebook
-- Suspect interviews
-- First-case deduction flow
+Explore four illustrated museum locations, inspect interactive evidence, question three suspects, compare their statements and make a final accusation.
 
-No paid APIs or assets are required. Phaser is loaded from a public CDN in this prototype.
+### Play
+Open the published GitHub Pages site, or open `index.html` in a modern browser. An internet connection is needed to load Phaser 3 from its public CDN.
+
+### Gameplay
+- Four investigation rooms: Gallery A, Security Room, Restoration Lab and Curator Office
+- Interactive hotspots with a case evidence notebook
+- Three suspects with multiple cross-examination questions
+- Ten discoverable clues; collect at least eight to unlock the deduction
+- Interview all three suspects before making the final accusation
+- Correct and incorrect deduction feedback, plus a complete case ending
+- Responsive layout for desktop and mobile
+
+## Technology
+- HTML, CSS and vanilla JavaScript
+- Phaser 3.80.1 for the illustrated room scenes
+- GitHub Pages deployment through GitHub Actions
+
+No paid APIs, subscriptions or proprietary assets are required.
